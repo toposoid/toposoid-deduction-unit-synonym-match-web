@@ -302,9 +302,72 @@ TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /
   }
 }' http://localhost:9102/execute
 ```
+
+## Output
+```json
+[
+  {
+    "propositionId": "8c317dc2-f98f-4f12-b843-342e915df8b2",
+    "sentenceId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42",
+    "coveredPropositionEdges": [
+      {
+        "sourceNode": {
+          "terminalSurface": "分析を",
+          "terminalId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-2",
+          "isConfirmed": true,
+          "terminalUrl": "",
+          "matchedKnowledgeNodes": [
+            {
+              "propositionId": "01a2a675-9057-7352-91e2-a5fbc63bb1b7",
+              "isNegativeMeaning": false,
+              "featureInfo": {
+                "featureId": "",
+                "featureType": 3,
+                "similarity": -1
+              },
+              "nodeType": 1,
+              "deductionUnit": "ClauseSynonymMatch",
+              "nodeId": "分析_01a2a675-9058-77d6-9e71-9353f75b7ed9-2",
+              "sentenceId": "01a2a675-9058-77d6-9e71-9353f75b7ed9",
+              "isDenialWord": false,
+              "caseNameOnEdge": "ヲ格"
+            }
+          ]
+        },
+        "destinationNode": {
+          "terminalSurface": "進めてきた。",
+          "terminalId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-3",
+          "isConfirmed": false,
+          "terminalUrl": "",
+          "matchedKnowledgeNodes": [
+            {
+              "propositionId": "01a2a675-9057-7352-91e2-a5fbc63bb1b7",
+              "isNegativeMeaning": false,
+              "featureInfo": {
+                "featureId": "",
+                "featureType": 4,
+                "similarity": -1
+              },
+              "nodeType": 1,
+              "deductionUnit": "ClauseSynonymMatch",
+              "nodeId": "01a2a675-9058-77d6-9e71-9353f75b7ed9-3",
+              "sentenceId": "01a2a675-9058-77d6-9e71-9353f75b7ed9",
+              "isDenialWord": false,
+              "caseNameOnEdge": "ヲ格"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]
+```
+
 ## For details on Input Json
 see below.
 * ref. https://github.com/toposoid/toposoid-deduction-admin-web?tab=readme-ov-file#json-details
+
+
 
 # Note
 * This microservice uses 9102 as the default port.
