@@ -13,10 +13,11 @@ This microservice provides the ability to identify and match the synonyms of the
 
   
 ## Requirements
-* Docker version 20.10.x, or later
-* docker-compose version 1.22.x
+* Docker version 29.4.x, or later
+* docker-compose version 5.1.x
 * The following microservices must be running
     * scala-data-accessor-neo4j-web
+    * scala-data-accessor-redis-web
     * neo4j
 
 ## Recommended Environment For Standalone
@@ -36,7 +37,7 @@ The first startup takes a long time until docker pull finishes.
 # Please refer to the following for information on registering data to try deduction.
 # ref. https://github.com/toposoid/toposoid-knowledge-register-web
 #for example
-curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
+TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-deduction-unit-synonym-match-web/ {print $1}') bash -c "cd /app/toposoid-deduction-unit-synonym-match-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
     "premiseList": [],
     "premiseLogicRelation": [],
     "claimList": [
@@ -63,10 +64,10 @@ curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STAT
     ],
     "claimLogicRelation": [
     ]
-}' http://localhost:9002/regist
+}' http://localhost:9002/registerForManual
 
 #Deduction
-curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
+TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-deduction-unit-synonym-match-web/ {print $1}') bash -c "cd /app/toposoid-deduction-unit-synonym-match-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
     "analyzedSentenceObjects": [
         {
             "nodeMap": {

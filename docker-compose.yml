@@ -17,8 +17,29 @@ services:
     depends_on:
       - data-accessor-redis-web
       - data-accessor-neo4j-web
-      
-  
+    volumes:
+      - keyshare:/tmp/share    
+    
+    redis:
+    #restart: always
+    image: redis:7.2
+    ports:
+      - "6379:6379"
+
+  data-accessor-redis-web:
+    image: toposoid/data-accessor-redis-web:0.7-SNAPSHOT
+    environment:
+      - PRIVATE_IP_ADDRESS=data-accessor-redis-web
+      - TOPOSOID_IN_MEMORY_DB_HOST=redis
+      - TOPOSOID_IN_MEMORY_DB_PORT=6379
+      - PLAY_HTTP_PORT=9015
+    ports:
+      - "9015:9015"
+    depends_on:
+      - redis
+    volumes:
+      - keyshare:/tmp/share    
+
   data-accessor-neo4j-web:
     image: toposoid/data-accessor-neo4j-web:0.7-SNAPSHOT
     environment:
@@ -153,6 +174,14 @@ services:
       - toposoid-common-nlp-japanese-web
       - toposoid-sentence-parser-english-web
       - toposoid-common-nlp-english-web        
+
+  toposoid-language-detector-web:
+    image: toposoid/toposoid-language-detector-web:0.7-SNAPSHOT
+    ports:
+      - 9017:9017
+    environment:      
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015 
 
   elasticmq:
     image: toposoid/toposoid-elasticmq:0.7-SNAPSHOT
