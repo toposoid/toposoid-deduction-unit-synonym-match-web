@@ -13,10 +13,11 @@ This microservice provides the ability to identify and match the synonyms of the
 
   
 ## Requirements
-* Docker version 20.10.x, or later
-* docker-compose version 1.22.x
+* Docker version 29.4.x, or later
+* docker-compose version 5.1.x
 * The following microservices must be running
     * scala-data-accessor-neo4j-web
+    * scala-data-accessor-redis-web
     * neo4j
 
 ## Recommended Environment For Standalone
@@ -36,7 +37,7 @@ The first startup takes a long time until docker pull finishes.
 # Please refer to the following for information on registering data to try deduction.
 # ref. https://github.com/toposoid/toposoid-knowledge-register-web
 #for example
-curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
+TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-deduction-unit-synonym-match-web/ {print $1}') bash -c "cd /app/toposoid-deduction-unit-synonym-match-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
     "premiseList": [],
     "premiseLogicRelation": [],
     "claimList": [
@@ -63,222 +64,310 @@ curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STAT
     ],
     "claimLogicRelation": [
     ]
-}' http://localhost:9002/regist
+}' http://localhost:9002/registerForManual
 
 #Deduction
-curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
-    "analyzedSentenceObjects": [
-        {
-            "nodeMap": {
-                "90778169-e5b6-4ac9-a22b-0e112391e63d-3": {
-                    "nodeId": "90778169-e5b6-4ac9-a22b-0e112391e63d-3",
-                    "propositionId": "27c8c3df-1879-4db7-bb2d-3ba9cf5430f0",
-                    "sentenceId": "90778169-e5b6-4ac9-a22b-0e112391e63d",
-                    "predicateArgumentStructure": {
-                        "currentId": 3,
-                        "parentId": -1,
-                        "isMainSection": true,
-                        "surface": "進めてきた。",
-                        "normalizedName": "進める",
-                        "dependType": "D",
-                        "caseType": "文末",
-                        "isDenialWord": false,
-                        "isConditionalConnection": false,
-                        "normalizedNameYomi": "すすめる",
-                        "surfaceYomi": "すすめてきた。",
-                        "modalityType": "-",
-                        "parallelType": "-",
-                        "nodeType": 1,
-                        "morphemes": [
-                            "動詞,*,母音動詞,タ系連用テ形",
-                            "接尾辞,動詞性接尾辞,カ変動詞,タ形",
-                            "特殊,句点,*,*"
-                        ]
-                    },
-                    "localContext": {
-                        "lang": "ja_JP",
-                        "namedEntity": "",
-                        "rangeExpressions": {
-                            "": {}
-                        },
-                        "categories": {
-                            "": ""
-                        },
-                        "domains": {
-                            "": ""
-                        },
-                        "knowledgeFeatureReferences": []
-                    }
-                },
-                "90778169-e5b6-4ac9-a22b-0e112391e63d-2": {
-                    "nodeId": "90778169-e5b6-4ac9-a22b-0e112391e63d-2",
-                    "propositionId": "27c8c3df-1879-4db7-bb2d-3ba9cf5430f0",
-                    "sentenceId": "90778169-e5b6-4ac9-a22b-0e112391e63d",
-                    "predicateArgumentStructure": {
-                        "currentId": 2,
-                        "parentId": 3,
-                        "isMainSection": false,
-                        "surface": "分析を",
-                        "normalizedName": "分析",
-                        "dependType": "D",
-                        "caseType": "ヲ格",
-                        "isDenialWord": false,
-                        "isConditionalConnection": false,
-                        "normalizedNameYomi": "ぶんせき",
-                        "surfaceYomi": "ぶんせきを",
-                        "modalityType": "-",
-                        "parallelType": "-",
-                        "nodeType": 1,
-                        "morphemes": [
-                            "名詞,サ変名詞,*,*",
-                            "助詞,格助詞,*,*"
-                        ]
-                    },
-                    "localContext": {
-                        "lang": "ja_JP",
-                        "namedEntity": "",
-                        "rangeExpressions": {
-                            "": {}
-                        },
-                        "categories": {
-                            "分析": "抽象物"
-                        },
-                        "domains": {
-                            "分析": "科学・技術"
-                        },
-                        "knowledgeFeatureReferences": []
-                    }
-                },
-                "90778169-e5b6-4ac9-a22b-0e112391e63d-1": {
-                    "nodeId": "90778169-e5b6-4ac9-a22b-0e112391e63d-1",
-                    "propositionId": "27c8c3df-1879-4db7-bb2d-3ba9cf5430f0",
-                    "sentenceId": "90778169-e5b6-4ac9-a22b-0e112391e63d",
-                    "predicateArgumentStructure": {
-                        "currentId": 1,
-                        "parentId": 2,
-                        "isMainSection": false,
-                        "surface": "ある",
-                        "normalizedName": "有る",
-                        "dependType": "D",
-                        "caseType": "連格",
-                        "isDenialWord": false,
-                        "isConditionalConnection": false,
-                        "normalizedNameYomi": "ある",
-                        "surfaceYomi": "ある",
-                        "modalityType": "-",
-                        "parallelType": "-",
-                        "nodeType": 1,
-                        "morphemes": [
-                            "動詞,*,子音動詞ラ行,基本形"
-                        ]
-                    },
-                    "localContext": {
-                        "lang": "ja_JP",
-                        "namedEntity": "",
-                        "rangeExpressions": {
-                            "": {}
-                        },
-                        "categories": {
-                            "": ""
-                        },
-                        "domains": {
-                            "": ""
-                        },
-                        "knowledgeFeatureReferences": []
-                    }
-                },
-                "90778169-e5b6-4ac9-a22b-0e112391e63d-0": {
-                    "nodeId": "90778169-e5b6-4ac9-a22b-0e112391e63d-0",
-                    "propositionId": "27c8c3df-1879-4db7-bb2d-3ba9cf5430f0",
-                    "sentenceId": "90778169-e5b6-4ac9-a22b-0e112391e63d",
-                    "predicateArgumentStructure": {
-                        "currentId": 0,
-                        "parentId": 3,
-                        "isMainSection": false,
-                        "surface": "太郎は",
-                        "normalizedName": "太郎",
-                        "dependType": "D",
-                        "caseType": "未格",
-                        "isDenialWord": false,
-                        "isConditionalConnection": false,
-                        "normalizedNameYomi": "たろう",
-                        "surfaceYomi": "たろうは",
-                        "modalityType": "-",
-                        "parallelType": "-",
-                        "nodeType": 1,
-                        "morphemes": [
-                            "名詞,人名,*,*",
-                            "助詞,副助詞,*,*"
-                        ]
-                    },
-                    "localContext": {
-                        "lang": "ja_JP",
-                        "namedEntity": "PERSON",
-                        "rangeExpressions": {
-                            "": {}
-                        },
-                        "categories": {
-                            "": ""
-                        },
-                        "domains": {
-                            "": ""
-                        },
-                        "knowledgeFeatureReferences": []
-                    }
-                }
+TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-deduction-unit-synonym-match-web/ {print $1}') bash -c "cd /app/toposoid-deduction-unit-synonym-match-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
+  "analyzedSentenceObjects": [
+    {
+      "nodeMap": {
+        "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-3": {
+          "localContext": {
+            "domains": {
+              "": ""
             },
-            "edgeList": [
-                {
-                    "sourceId": "90778169-e5b6-4ac9-a22b-0e112391e63d-2",
-                    "destinationId": "90778169-e5b6-4ac9-a22b-0e112391e63d-3",
-                    "caseStr": "ヲ格",
-                    "dependType": "D",
-                    "parallelType": "-",
-                    "hasInclusion": false,
-                    "logicType": "-"
-                },
-                {
-                    "sourceId": "90778169-e5b6-4ac9-a22b-0e112391e63d-1",
-                    "destinationId": "90778169-e5b6-4ac9-a22b-0e112391e63d-2",
-                    "caseStr": "連格",
-                    "dependType": "D",
-                    "parallelType": "-",
-                    "hasInclusion": false,
-                    "logicType": "-"
-                },
-                {
-                    "sourceId": "90778169-e5b6-4ac9-a22b-0e112391e63d-0",
-                    "destinationId": "90778169-e5b6-4ac9-a22b-0e112391e63d-3",
-                    "caseStr": "未格",
-                    "dependType": "D",
-                    "parallelType": "-",
-                    "hasInclusion": false,
-                    "logicType": "-"
-                }
+            "categories": {
+              "": ""
+            },
+            "rangeExpressions": {
+              "": {}
+            },
+            "namedEntities": {},
+            "lang": "ja_JP",
+            "properNouns": {},
+            "knowledgeFeatureReferences": []
+          },
+          "predicateArgumentStructure": {
+            "caseGroupType": 0,
+            "surface": "進めてきた。",
+            "casePhrase": "",
+            "casePhraseId": "",
+            "modalityType": "-",
+            "dependType": "D",
+            "surfaceYomi": "すすめてきた。",
+            "normalizedNameYomi": "すすめる",
+            "parentId": -1,
+            "isDenialWord": false,
+            "normalizedName": "進める",
+            "currentId": 3,
+            "morphemes": [
+              "動詞,*,母音動詞,タ系連用テ形",
+              "接尾辞,動詞性接尾辞,カ変動詞,タ形",
+              "特殊,句点,*,*"
             ],
-            "knowledgeBaseSemiGlobalNode": {
-                "nodeId": "90778169-e5b6-4ac9-a22b-0e112391e63d",
-                "propositionId": "27c8c3df-1879-4db7-bb2d-3ba9cf5430f0",
-                "sentenceId": "90778169-e5b6-4ac9-a22b-0e112391e63d",
-                "sentence": "太郎はある分析を進めてきた。",
-                "sentenceType": 1,
-                "localContextForFeature": {
-                    "lang": "ja_JP",
-                    "knowledgeFeatureReferences": []
-                }
+            "isMainSection": true,
+            "nodeType": 1,
+            "parallelType": "-",
+            "isConditionalConnection": false,
+            "caseType": "文末"
+          },
+          "propositionId": "8c317dc2-f98f-4f12-b843-342e915df8b2",
+          "nodeId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-3",
+          "sentenceId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42"
+        },
+        "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-2": {
+          "localContext": {
+            "domains": {
+              "分析": "科学・技術"
             },
-            "deductionResult": {
-                "status": false,
-                "coveredPropositionResults": [],
-                "havePremiseInGivenProposition": false
-            }
+            "categories": {
+              "分析": "抽象物"
+            },
+            "rangeExpressions": {
+              "": {}
+            },
+            "namedEntities": {},
+            "lang": "ja_JP",
+            "properNouns": {},
+            "knowledgeFeatureReferences": []
+          },
+          "predicateArgumentStructure": {
+            "caseGroupType": 0,
+            "surface": "分析を",
+            "casePhrase": "",
+            "casePhraseId": "",
+            "modalityType": "-",
+            "dependType": "D",
+            "surfaceYomi": "ぶんせきを",
+            "normalizedNameYomi": "ぶんせき",
+            "parentId": 3,
+            "isDenialWord": false,
+            "normalizedName": "分析",
+            "currentId": 2,
+            "morphemes": [
+              "名詞,サ変名詞,*,*",
+              "助詞,格助詞,*,*"
+            ],
+            "isMainSection": false,
+            "nodeType": 1,
+            "parallelType": "-",
+            "isConditionalConnection": false,
+            "caseType": "ヲ格"
+          },
+          "propositionId": "8c317dc2-f98f-4f12-b843-342e915df8b2",
+          "nodeId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-2",
+          "sentenceId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42"
+        },
+        "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-1": {
+          "localContext": {
+            "domains": {
+              "": ""
+            },
+            "categories": {
+              "": ""
+            },
+            "rangeExpressions": {
+              "": {}
+            },
+            "namedEntities": {},
+            "lang": "ja_JP",
+            "properNouns": {},
+            "knowledgeFeatureReferences": []
+          },
+          "predicateArgumentStructure": {
+            "caseGroupType": 0,
+            "surface": "ある",
+            "casePhrase": "",
+            "casePhraseId": "",
+            "modalityType": "-",
+            "dependType": "D",
+            "surfaceYomi": "ある",
+            "normalizedNameYomi": "ある",
+            "parentId": 2,
+            "isDenialWord": false,
+            "normalizedName": "或る",
+            "currentId": 1,
+            "morphemes": [
+              "連体詞,*,*,*"
+            ],
+            "isMainSection": false,
+            "nodeType": 1,
+            "parallelType": "-",
+            "isConditionalConnection": false,
+            "caseType": "連体"
+          },
+          "propositionId": "8c317dc2-f98f-4f12-b843-342e915df8b2",
+          "nodeId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-1",
+          "sentenceId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42"
+        },
+        "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-0": {
+          "localContext": {
+            "domains": {
+              "": ""
+            },
+            "categories": {
+              "": ""
+            },
+            "rangeExpressions": {
+              "": {}
+            },
+            "namedEntities": {
+              "太郎": "PERSON"
+            },
+            "lang": "ja_JP",
+            "properNouns": {},
+            "knowledgeFeatureReferences": []
+          },
+          "predicateArgumentStructure": {
+            "caseGroupType": 0,
+            "surface": "太郎は",
+            "casePhrase": "",
+            "casePhraseId": "",
+            "modalityType": "-",
+            "dependType": "D",
+            "surfaceYomi": "たろうは",
+            "normalizedNameYomi": "たろう",
+            "parentId": 3,
+            "isDenialWord": false,
+            "normalizedName": "太郎",
+            "currentId": 0,
+            "morphemes": [
+              "名詞,人名,*,*",
+              "助詞,副助詞,*,*"
+            ],
+            "isMainSection": false,
+            "nodeType": 1,
+            "parallelType": "-",
+            "isConditionalConnection": false,
+            "caseType": "未格"
+          },
+          "propositionId": "8c317dc2-f98f-4f12-b843-342e915df8b2",
+          "nodeId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-0",
+          "sentenceId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42"
         }
-    ]
+      },
+      "edgeList": [
+        {
+          "hasInclusion": false,
+          "dependType": "D",
+          "parallelType": "-",
+          "destinationId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-3",
+          "sourceId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-2",
+          "logicType": "-",
+          "caseStr": "ヲ格"
+        },
+        {
+          "hasInclusion": false,
+          "dependType": "D",
+          "parallelType": "-",
+          "destinationId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-2",
+          "sourceId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-1",
+          "logicType": "-",
+          "caseStr": "連体"
+        },
+        {
+          "hasInclusion": false,
+          "dependType": "D",
+          "parallelType": "-",
+          "destinationId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-3",
+          "sourceId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-0",
+          "logicType": "-",
+          "caseStr": "未格"
+        }
+      ],
+      "knowledgeBaseSemiGlobalNode": {
+        "propositionId": "8c317dc2-f98f-4f12-b843-342e915df8b2",
+        "localContextForFeature": {
+          "lang": "ja_JP",
+          "knowledgeFeatureReferences": []
+        },
+        "sentenceType": 1,
+        "documentId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42",
+        "sentenceId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42",
+        "sentence": "太郎はある分析を進めてきた。"
+      },
+      "deductionResult": {
+        "authenticityType": 0,
+        "coveredPropositionEdges": [],
+        "evidenceKnowledgeList": [],
+        "deductionPhaseType": 1
+      }
+    }
+  ],
+  "deductionConfiguration": {
+    "actionModeType": 2,
+    "llmModel": "",
+    "llmModelHyperParameters": {},
+    "maxTargetKnowledgeCount": 10
+  }
 }' http://localhost:9102/execute
 ```
+
+## Output
+```json
+[
+  {
+    "propositionId": "8c317dc2-f98f-4f12-b843-342e915df8b2",
+    "sentenceId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42",
+    "coveredPropositionEdges": [
+      {
+        "sourceNode": {
+          "terminalSurface": "分析を",
+          "terminalId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-2",
+          "isConfirmed": true,
+          "terminalUrl": "",
+          "matchedKnowledgeNodes": [
+            {
+              "propositionId": "01a2a675-9057-7352-91e2-a5fbc63bb1b7",
+              "isNegativeMeaning": false,
+              "featureInfo": {
+                "featureId": "",
+                "featureType": 3,
+                "similarity": -1
+              },
+              "nodeType": 1,
+              "deductionUnit": "ClauseSynonymMatch",
+              "nodeId": "分析_01a2a675-9058-77d6-9e71-9353f75b7ed9-2",
+              "sentenceId": "01a2a675-9058-77d6-9e71-9353f75b7ed9",
+              "isDenialWord": false,
+              "caseNameOnEdge": "ヲ格"
+            }
+          ]
+        },
+        "destinationNode": {
+          "terminalSurface": "進めてきた。",
+          "terminalId": "ef23cc7f-cde6-468f-bf91-fe5e991a5c42-3",
+          "isConfirmed": false,
+          "terminalUrl": "",
+          "matchedKnowledgeNodes": [
+            {
+              "propositionId": "01a2a675-9057-7352-91e2-a5fbc63bb1b7",
+              "isNegativeMeaning": false,
+              "featureInfo": {
+                "featureId": "",
+                "featureType": 4,
+                "similarity": -1
+              },
+              "nodeType": 1,
+              "deductionUnit": "ClauseSynonymMatch",
+              "nodeId": "01a2a675-9058-77d6-9e71-9353f75b7ed9-3",
+              "sentenceId": "01a2a675-9058-77d6-9e71-9353f75b7ed9",
+              "isDenialWord": false,
+              "caseNameOnEdge": "ヲ格"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]
+```
+
 ## For details on Input Json
 see below.
 * ref. https://github.com/toposoid/toposoid-deduction-admin-web?tab=readme-ov-file#json-details
+
+
 
 # Note
 * This microservice uses 9102 as the default port.
